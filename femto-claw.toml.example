@@ -1,0 +1,30 @@
+[telegram]
+webhook_public_url = "https://YOUR_DOMAIN.example.com/telegram/webhook"
+bind_addr = "0.0.0.0:8080"
+max_body_bytes = 1048576
+
+# Secrets are loaded from environment variables (recommended when you don't want secret files).
+bot_token = { kind = "env", var = "FEMTO_CLAW_TELEGRAM_BOT_TOKEN" }
+webhook_secret_token = { kind = "env", var = "FEMTO_CLAW_TELEGRAM_WEBHOOK_SECRET" }
+
+[llm]
+provider = "anthropic"
+base_url = "https://api.anthropic.com"
+model = "claude-sonnet-4-6"
+timeout_seconds = 30
+
+# Secrets are loaded from environment variables.
+api_key = { kind = "env", var = "FEMTO_CLAW_LLM_API_KEY" }
+
+[authz]
+approver_user_ids = [123456789]
+
+[tools]
+tools_dir = "./tools"
+docker_binary = "docker"
+workspace_base_dir = "./workspaces"
+
+[storage]
+sqlite_path = "./data/femto-claw.db"
+global_audit_log = "./audit/global_audit.jsonl"
+audit_file_enabled = true

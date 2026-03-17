@@ -1,0 +1,26 @@
+{
+  "name": "stub.echo",
+  "description": "A stub tool that returns a static JSON result to prove the Docker tool gateway works.",
+  "args_schema": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "required_capabilities": [],
+  "docker": {
+    "image": "alpine:3.20",
+    "extra_run_args": [],
+    "command": [
+      "sh",
+      "-lc",
+      "cat >/dev/null; echo '{\"ok\":true,\"data\":{\"note\":\"stub\"}}'"
+    ]
+  }
+}

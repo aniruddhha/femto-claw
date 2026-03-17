@@ -1,0 +1,62 @@
+femto-claw (Step 15) Runbook
+
+Goal:
+- Run femto-claw as a webhook-first Telegram bot behind TLS using Nginx.
+- Keep the core tiny while providing a practical deployment pattern.
+
+Prerequisites:
+1) A public HTTPS domain pointed to this machine (or a reverse tunnel that provides HTTPS).
+2) TLS certificates placed at deploy/certs/fullchain.pem and deploy/certs/privkey.pem.
+3) Telegram bot token and webhook secret token.
+
+Recommended directory layout (on the server):
+- femto-claw.toml
+- data/               (SQLite database file lives here)
+- audit/              (append-only audit logs live here)
+- workspaces/         (per-session tool workspaces live here)
+- deploy/nginx.conf
+- deploy/certs/
+
+Config (femto-claw.toml) key notes:
+- telegram.webhook_public_url MUST be the public URL that Telegram can reach:
+  https://YOUR_DOMAIN/telegram/webhook
+- telegram.webhook_secret_token MUST match what you configure in Telegram setWebhook.
+- telegram.bind_addr should be 0.0.0.0:8080 inside the container.
+- storage.sqlite_path should be ./data/femto-claw.db (volume mounted).
+- tools.workspace_base_dir should be ./workspaces (volume mounted).
+- tools.docker_binary should be "docker" (and the container mounts docker.sock).
+
+Security checklist:
+- Keep docker.sock exposure limited to this dedicated machine only.
+- Run on a separate host/network segment if possible.
+- Use tools with --network none by default (already in tools.rs).
+- Never put secrets inside messages or tool outputs.
+- Rotate bot token and webhook secret if leaked.
+
+Starting:
+1) Build the femto-claw Docker image (example):
+   docker build -t femto-claw:local .
+2) Start:
+   docker compose up -d
+3) Verify:
+   curl -k https://YOUR_DOMAIN/health  -> ok
+4) femto-claw will call setWebhook on startup. Confirm in Telegram Bot API logs.
+
+Stopping:
+- docker compose down
+
+Next:
+- Add ERPNext bridge tool manifest + container image.
+
+Step 16 security update:
+- femto-claw.toml MUST NOT contain secrets.
+- Use Docker secrets (recommended) or environment variables.
+- docker-compose expects secret files in ./secrets/*.txt and mounts them to /run/secrets/*.
+
+Step 17 update (no secret files):
+- Secrets are supplied via environment variables.
+- In docker-compose.yml, set:
+  FEMTO_CLAW_TELEGRAM_BOT_TOKEN
+  FEMTO_CLAW_TELEGRAM_WEBHOOK_SECRET
+  FEMTO_CLAW_LLM_API_KEY
+- Do NOT commit docker-compose.yml with real secrets.

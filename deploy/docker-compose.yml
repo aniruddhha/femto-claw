@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  femto-claw:
+    image: femto-claw:local
+    container_name: femto-claw
+    restart: unless-stopped
+    environment:
+      - RUST_LOG=info
+      - FEMTO_CLAW_TELEGRAM_BOT_TOKEN=REPLACE_ME
+      - FEMTO_CLAW_TELEGRAM_WEBHOOK_SECRET=REPLACE_ME
+      - FEMTO_CLAW_LLM_API_KEY=REPLACE_ME
+    volumes:
+      - ./femto-claw.toml:/app/femto-claw.toml:ro
+      - ./data:/app/data
+      - ./audit:/app/audit
+      - ./workspaces:/app/workspaces
+      - ./tools:/app/tools:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    working_dir: /app
+    command: ["./femto-claw"]
+    ports:
+      - "8080:8080"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: femto-claw-nginx
+    restart: unless-stopped
+    depends_on:
+      - femto-claw
+    ports:
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
